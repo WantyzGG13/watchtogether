@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchParty — Совместный просмотр</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Auth Screen -->
+        <div id="auth-screen" class="screen active">
+            <div class="auth-container">
+                <div class="logo">
+                    <span class="logo-icon">◉</span>
+                    <span class="logo-text">WatchParty</span>
+                </div>
+                
+                <div class="auth-subtitle">Совместный просмотр видео</div>
+                
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Вход</button>
+                    <button class="auth-tab" data-tab="register">Регистрация</button>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="login-form" class="auth-form active">
+                    <div class="auth-card">
+                        <h1>Вход в аккаунт</h1>
+                        <div class="input-group">
+                            <label>Имя пользователя</label>
+                            <input type="text" id="login-username" placeholder="username" maxlength="20">
+                        </div>
+                        <div class="input-group">
+                            <label>Пароль</label>
+                            <input type="password" id="login-password" placeholder="••••••">
+                        </div>
+                        <button id="login-submit" class="btn-primary" onclick="app.login()">
+                            <span class="btn-text">Войти</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Register Form -->
+                <div id="register-form" class="auth-form">
+                    <div class="auth-card">
+                        <h1>Создать аккаунт</h1>
+                        <div class="input-group">
+                            <label>Имя пользователя</label>
+                            <input type="text" id="register-username" placeholder="username" maxlength="20">
+                        </div>
+                        <div class="input-group">
+                            <label>Пароль</label>
+                            <input type="password" id="register-password" placeholder="Минимум 4 символа">
+                        </div>
+                        <div class="input-group">
+                            <label>Никнейм (отображаемое имя)</label>
+                            <input type="text" id="register-nickname" placeholder="Ваш ник" maxlength="20">
+                        </div>
+                        <button id="register-submit" class="btn-primary" onclick="app.register()">
+                            <span class="btn-text">Зарегистрироваться</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="divider"><span>или</span></div>
+                
+                <!-- Guest Login -->
+                <button id="guest-btn" class="btn-guest" onclick="app.guestLogin()">
+                    <span class="btn-text">Войти как гость</span>
+                </button>
+                
+                <div class="features">
+                    <div class="feature">
+                        <span class="feature-icon">🎬</span>
+                        <span>Любое видео</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">💬</span>
+                        <span>Чат и голос</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">👥</span>
+                        <span>До 50 человек</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🔒</span>
+                        <span>Приватные комнаты</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu-screen" class="screen">
+            <div class="main-menu-container">
+                <!-- Header with Profile -->
+                <header class="main-menu-header">
+                    <div class="logo-small">
+                        <span class="logo-icon">◉</span>
+                        <span class="logo-text">WatchParty</span>
+                    </div>
+                    <div class="main-menu-user">
+                        <div id="main-menu-user-display" class="user-display"></div>
+                        <button id="main-menu-profile-btn" class="btn-icon" title="Профиль" onclick="app.showProfileModal()">👤</button>
+                        <button id="logout-btn" class="btn-leave" onclick="app.logout()">Выйти</button>
+                    </div>
+                </header>
+
+                <!-- Main Content -->
+                <main class="main-menu-content">
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <h2>Быстрые действия</h2>
+                        <div class="action-buttons">
+                            <button id="create-room-quick-btn" class="action-btn action-create" onclick="app.showCreateRoomModal()">
+                                <span class="action-icon">➕</span>
+                                <span class="action-text">Создать комнату</span>
+                            </button>
+                            <button id="join-room-quick-btn" class="action-btn action-join" onclick="app.showJoinRoomModal()">
+                                <span class="action-icon">🔗</span>
+                                <span class="action-text">Присоединиться по ID</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Room Search -->
+                    <div class="room-search-section">
+                        <h2>🔍 Поиск комнат</h2>
+                        <div class="search-box-large">
+                            <input type="text" id="room-search-input" placeholder="Введите название комнаты...">
+                            <button id="room-search-btn">Поиск</button>
+                        </div>
+                    </div>
+
+                    <!-- Public Rooms -->
+                    <div class="public-rooms-section">
+                        <h2>🔓 Публичные комнаты</h2>
+                        <div id="main-menu-rooms-list" class="main-menu-rooms-list">
+                            <div class="empty-rooms">Загрузка комнат...</div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Main Room Screen -->
+        <div id="room-screen" class="screen">
+            <div class="room-container">
+                <!-- Header -->
+                <header class="room-header">
+                    <div class="header-left">
+                        <div class="logo-small">
+                            <span class="logo-icon">◉</span>
+                            <span class="logo-text">WatchParty</span>
+                        </div>
+                        <div class="room-info">
+                            <span class="room-label">Комната</span>
+                            <span id="current-room-id" class="room-id"></span>
+                            <button id="copy-room-id" class="btn-icon" title="Копировать ID">📋</button>
+                            <button id="copy-invite-link" class="btn-icon" title="Копировать приглашение">🔗</button>
+                        </div>
+                    </div>
+                    <div class="header-center">
+                        <div class="users-count">
+                            <span class="users-icon">👥</span>
+                            <span id="users-count">1</span>
+                        </div>
+                        <button id="create-room-btn" class="btn-small">+ Новая комната</button>
+                    </div>
+                    <div class="header-right">
+                        <div id="user-display" class="user-display"></div>
+                        <button id="friends-btn" class="btn-icon" title="Друзья">👥</button>
+                        <button id="profile-btn" class="btn-icon" title="Профиль">👤</button>
+                        <button id="voice-btn" class="btn-icon btn-voice" title="Голосовой чат">
+                            <span class="voice-icon">🎤</span>
+                        </button>
+                        <button id="leave-btn" class="btn-leave">Выйти</button>
+                    </div>
+                </header>
+                
+                <!-- Admin Panel (hidden by default) -->
+                <div id="admin-panel" class="admin-panel">
+                    <span class="admin-label">👑 Панель администратора</span>
+                    <span class="admin-hint">Только админ может менять видео</span>
+                </div>
+
+                <!-- Main Content -->
+                <main class="room-main">
+                    <!-- Video Section -->
+                    <div class="video-section">
+                        <div class="video-container">
+                            <div id="video-wrapper">
+                                <video id="video-player" controls crossorigin="anonymous">
+                                    <source src="" type="video/mp4">
+                                </video>
+                                <div id="video-placeholder" class="video-placeholder">
+                                    <div class="placeholder-content">
+                                        <span class="placeholder-icon">🎬</span>
+                                        <p>Вставьте ссылку на видео</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Video Controls Overlay -->
+                            <div id="video-overlay" class="video-overlay hidden">
+                                <div class="sync-indicator">
+                                    <span class="sync-status">● Синхронизировано</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Video URL Input -->
+                        <div class="video-controls">
+                            <div class="url-input-group">
+                                <input type="text" id="video-url" placeholder="URL видео (MP4, WebM, HLS)...">
+                                <button id="load-video-btn" class="btn-action">Загрузить</button>
+                                <button id="search-video-btn" class="btn-action btn-search">🔍</button>
+                            </div>
+                            <div class="video-options">
+                                <button id="sync-btn" class="btn-option" title="Синхронизировать">🔄 Синхро</button>
+                                <button id="fullscreen-btn" class="btn-option" title="Полный экран">⛶</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Section -->
+                    <div class="chat-section">
+                        <div class="chat-header">
+                            <span class="chat-title">💬 Чат</span>
+                            <div class="chat-tabs">
+                                <button class="tab-btn active" data-tab="text">Текст</button>
+                                <button class="tab-btn" data-tab="voice">Голос</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Users List -->
+                        <div id="users-list" class="users-list-mini"></div>
+                        
+                        <!-- Text Chat -->
+                        <div id="text-chat" class="chat-content active">
+                            <div id="messages" class="messages"></div>
+                            <div class="chat-input-group">
+                                <input type="text" id="message-input" placeholder="Написать сообщение..." maxlength="500">
+                                <div id="emoji-picker" class="emoji-picker">
+                                    <button class="emoji-btn" data-emoji="fire">🔥</button>
+                                    <button class="emoji-btn" data-emoji="clap">👏</button>
+                                    <button class="emoji-btn" data-emoji="heart">❤️</button>
+                                    <button class="emoji-btn" data-emoji="laugh">😂</button>
+                                    <button class="emoji-btn" data-emoji="cool">😎</button>
+                                </div>
+                                <button id="send-btn" class="btn-send">➤</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Voice Chat -->
+                        <div id="voice-chat" class="chat-content">
+                            <div class="voice-panel">
+                                <div class="voice-status">
+                                    <div id="voice-indicator" class="voice-indicator"></div>
+                                    <span id="voice-status-text">Отключено</span>
+                                </div>
+                                <div id="voice-peers" class="voice-peers"></div>
+                                <div class="voice-controls">
+                                    <button id="mute-btn" class="btn-voice-control" disabled>
+                                        <span id="mute-icon">🎤</span>
+                                    </button>
+                                    <button id="connect-voice-btn" class="btn-voice-connect">
+                                        <span class="btn-text">Подключиться</span>
+                                    </button>
+                                </div>
+                                <p class="guest-voice-hint">Гости не могут использовать голосовой чат. <a href="#" onclick="app.switchAuthTab('register'); return false;">Создайте аккаунт</a>!</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Join Room Modal -->
+        <div id="join-room-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+                <h2>Присоединиться к комнате</h2>
+                <div class="form-group">
+                    <label>ID комнаты</label>
+                    <input type="text" id="join-room-id-input" placeholder="Введите ID комнаты..." maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label>Пароль (если есть)</label>
+                    <input type="password" id="join-room-password-input" placeholder="Оставьте пустым, если нет пароля">
+                </div>
+                <button id="join-room-submit-btn" class="btn-primary">Присоединиться</button>
+            </div>
+        </div>
+
+        <!-- Create Room Modal -->
+        <div id="create-room-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+                <h2>Создать комнату</h2>
+                <div class="form-group">
+                    <label>Название комнаты</label>
+                    <input type="text" id="room-name" placeholder="Например: Кино вечер" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label>Категория</label>
+                    <select id="room-category">
+                        <option value="movies">🎬 Фильмы</option>
+                        <option value="series">📺 Сериалы</option>
+                        <option value="anime">🍥 Аниме</option>
+                        <option value="cartoons">🎨 Мультфильмы</option>
+                        <option value="documentary">📚 Документальное</option>
+                        <option value="music">🎵 Музыка</option>
+                        <option value="other">📦 Прочее</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Пароль (опционально)</label>
+                    <input type="password" id="room-password" placeholder="Оставьте пустым для открытой комнаты">
+                </div>
+                <div class="form-group checkbox">
+                    <label>
+                        <input type="checkbox" id="room-public" checked>
+                        Публичная комната (видна в списке)
+                    </label>
+                </div>
+                <button class="btn-primary" onclick="app.createRoom()">Создать</button>
+            </div>
+        </div>
+
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+            </div>
+        </div>
+
+        <!-- User Profile Modal -->
+        <div id="user-profile-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+            </div>
+        </div>
+
+        <!-- Friends Modal -->
+        <div id="friends-modal" class="modal">
+            <div class="modal-content modal-large">
+                <button class="modal-close">&times;</button>
+                <h2>Друзья</h2>
+                <div class="friends-search">
+                    <input type="text" id="friend-search" placeholder="Поиск пользователей..." oninput="app.searchUsers(this.value)">
+                </div>
+                <div id="search-results" class="search-results"></div>
+                <h3>Мои друзья</h3>
+                <div id="friends-list-container" class="friends-list-container">
+                    <div class="empty-friends">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Search Modal -->
+        <div id="video-search-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close">&times;</button>
+                <h2>Поиск видео</h2>
+                <div class="search-box">
+                    <input type="text" id="video-search-query" placeholder="Название фильма или сериала...">
+                    <button onclick="app.searchVideo(document.getElementById('video-search-query').value)">Поиск</button>
+                </div>
+                <div id="video-search-results" class="video-search-results"></div>
+            </div>
+        </div>
+
+        <!-- Guest Prompt -->
+        <div id="guest-prompt" class="guest-prompt">
+            <div class="guest-prompt-content">
+                <button id="guest-prompt-close" class="guest-prompt-close">&times;</button>
+                <h3>👋 Вы вошли как гость</h3>
+                <p>Гости могут:</p>
+                <ul>
+                    <li>✅ Смотреть видео и писать в чат</li>
+                    <li>❌ Использовать голосовой чат</li>
+                    <li>❌ Создавать комнаты</li>
+                    <li>❌ Добавлять друзей</li>
+                </ul>
+                <p class="guest-tip">Создайте аккаунт, чтобы получить полный доступ!</p>
+                <button class="btn-primary" onclick="app.switchAuthTab('register'); app.hideGuestPrompt();">Создать аккаунт</button>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container"></div>
+    </div>
+
+    <!-- WebSocket Client Library -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
